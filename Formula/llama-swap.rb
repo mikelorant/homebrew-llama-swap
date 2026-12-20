@@ -30,6 +30,25 @@ class LlamaSwap < Formula
     bin.install "llama-swap"
   end
 
+  def post_install
+    (etc/"llama-swap").mkpath
+    (var/"log").mkpath
+  end
+
+  service do
+    run [
+      opt_bin/"llama-swap",
+      "--config", etc/"llama-swap/config.yaml",
+      "--listen", "127.0.0.1:7927",
+      "--watch-config"
+    ]
+    environment_variables PATH: std_service_path_env
+    keep_alive true
+    working_dir var
+    log_path var/"log/llama-swap.log"
+    error_log_path var/"log/llama-swap.log"
+  end
+
   test do
     system "#{bin}/llama-swap", "--version"
   end
